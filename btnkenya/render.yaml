@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: btnkenya-backend
+    env: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn btnkenya.wsgi:application
+    envVars:
+      - key: DATABASE_URL
+        fromService:
+          name: btnkenya-db
+          type: postgresql
+          property: connectionString
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: false
+
+databases:
+  - name: btnkenya-db
+    plan: free
+    databaseName: btnkenya
+    user: btnkenya_user
