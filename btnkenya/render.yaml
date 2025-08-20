@@ -1,20 +1,27 @@
 services:
   - type: web
-    name: btnkenya-backend
+    name: btnkenya
     env: python
     plan: free
-    buildCommand: pip install -r requirements.txt
-    startCommand: gunicorn btnkenya.wsgi:application
+    buildCommand: |
+      pip install -r requirements.txt
+      python manage.py collectstatic --noinput
+    startCommand: |
+      python manage.py migrate
+      gunicorn btnkenya.wsgi:application
     envVars:
       - key: DATABASE_URL
-        fromService:
+        fromDatabase:
           name: btnkenya-db
-          type: postgresql
           property: connectionString
       - key: SECRET_KEY
         generateValue: true
       - key: DEBUG
-        value: false
+        value: "False"
+      - key: DISABLE_COLLECTSTATIC
+        value: "0"
+      - key: PYTHON_VERSION
+        value: "3.10.8"
 
 databases:
   - name: btnkenya-db
